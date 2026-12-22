@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tell your secret santa 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--pink:#ff8fab;--deep:#e0566f;--cream:#fff5f7;--ink:#5a3040;--mint:#8fd9b6}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,#ffe3ec,#fff5f7 45%,#e6f7ef);overflow-x:hidden}
+  .fall{position:fixed;top:-30px;font-size:20px;animation:fall linear infinite;pointer-events:none;opacity:.7}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  main{position:relative;max-width:460px;margin:0 auto;padding:28px 18px 50px}
+  h1{font-family:'Pacifico',cursive;font-weight:400;font-size:34px;text-align:center;margin:10px 0 6px;color:var(--deep)}
+  .sub{text-align:center;margin:0 0 22px;font-weight:600}
+  .card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 24px rgba(224,86,111,.15);border:3px dashed #ffc2d1}
+  label{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
+  input,textarea{width:100%;font:inherit;font-weight:600;color:var(--ink);border:2px solid #ffd0dc;border-radius:16px;padding:12px 14px;background:var(--cream)}
+  input:focus,textarea:focus{outline:none;border-color:var(--pink)}
+  button{font:inherit;font-weight:800;border:none;border-radius:999px;padding:14px;width:100%;margin-top:12px;cursor:pointer;
+    color:#fff;background:linear-gradient(135deg,var(--pink),var(--deep));box-shadow:0 6px 14px rgba(224,86,111,.35);transition:transform .15s}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.6}
+  #status{text-align:center;font-weight:800;min-height:24px;margin-top:10px}
+  h2{font-size:16px;margin:24px 0 10px}
+  ul{list-style:none;margin:0;padding:0}
+  li{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.06);animation:pop .35s}
+  li .ok{margin-left:auto;color:#3aa57a}
+  @keyframes pop{from{transform:scale(.7);opacity:0}}
+  .empty{text-align:center;opacity:.6;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>My Wishlist 🎀</h1>
+  <p class="sub">Tell your Secret Santa what you'd love ✨<br>Every wish will be granted by your beloved💌</p>
+
+  <div class="card">
+    <label for="who">Your name 🧸</label>
+    <input id="who" placeholder="Your name" autocomplete="name">
+    <div style="height:12px"></div>
+    <label for="wish">Your wishlist 🌟</label>
+    <textarea id="wish" rows="3" placeholder="toys,earbuds…"></textarea>
+    <button id="send">Send my wish 💌</button>
+    <div id="status"></div>
+  </div>
+
+  <h2>Wishes sent 🎁</h2>
+  <ul id="list"><li class="empty" style="justify-content:center;box-shadow:none;background:transparent">Nothing yet, make a wish!</li></ul>
+</main>
+
+<script>
+  // ===== PUT YOUR FREE WEB3FORMS ACCESS KEY HERE =====
+  const ACCESS_KEY = "8b56623b-3a52-444e-92b0-ffe6d3d31fff";
+  // ===================================================
+
+  // falling hearts & snowflakes
+  const icons = ["❄️","💖","✨","🎀","⭐"];
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span");
+    s.className = "fall";
+    s.textContent = icons[i % icons.length];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = 8 + Math.random() * 10 + "s";
+    s.style.animationDelay = -Math.random() * 12 + "s";
+    s.style.fontSize = 14 + Math.random() * 16 + "px";
+    document.body.appendChild(s);
+  }
+
+  const btn = document.getElementById("send");
+  const status = document.getElementById("status");
+  const list = document.getElementById("list");
+
+  btn.addEventListener("click", async () => {
+    const who = document.getElementById("who").value.trim() || "Someone special";
+    const wishEl = document.getElementById("wish");
+    const wish = wishEl.value.trim();
+    if (!wish) { status.textContent = "Write a wish first 🥺"; return; }
+
+    btn.disabled = true;
+    status.textContent = "Sending… ✈️";
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: ACCESS_KEY,
+          subject: "🎁 New Secret Santa wish from " + who,
+          from_name: who,
+          message: wish
+        })
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+
+      if (list.querySelector(".empty")) list.innerHTML = "";
+      const li = document.createElement("li");
+      const t = document.createElement("span");
+      t.textContent = "🎁 " + wish;
+      const ok = document.createElement("span");
+      ok.className = "ok"; ok.textContent = "✓ sent";
+      li.append(t, ok);
+      list.prepend(li);
+      wishEl.value = "";
+      status.textContent = "Wish sent! 💖";
+    } catch (e) {
+      status.textContent = "Oops, couldn't send. Try again 🥲";
+    }
+    btn.disabled = false;
+  });
+</script>
+</body>
+</html>
